@@ -36,7 +36,7 @@ public class DoubleConfigEntry extends ConfigHolder<ModConfigSpec.DoubleValue> {
         return define(name, value, 0.01, max, text);
     }
 
-    public static DoubleConfigEntry defineChance(String name, double value, String... text) {
+    public static DoubleConfigEntry defineZeroToOne(String name, double value, String... text) {
         return define(name, value, 0.01, 1, text);
     }
 
@@ -45,7 +45,7 @@ public class DoubleConfigEntry extends ConfigHolder<ModConfigSpec.DoubleValue> {
     }
 
     public static DoubleConfigEntry defineInMaxRange(String name, double value, String... text) {
-        return define(name, value, Double.MIN_VALUE, Double.MAX_VALUE, text);
+        return define(name, value, -Double.MAX_VALUE, Double.MAX_VALUE, text);
     }
 
     public double get() {

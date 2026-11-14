@@ -88,8 +88,8 @@ public class GenericArrowEntity extends AbstractArrow implements IEntityWithComp
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Bow", bow.save(registryAccess(), tag));
-        tag.put("Arrow", arrow.save(registryAccess(), tag));
+        tag.put("Bow", bow.save(registryAccess()));
+        tag.put("Arrow", arrow.save(registryAccess()));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.xiaoyue.celestial_invoker.event;
 
+import com.xiaoyue.celestial_invoker.content.common.helper.CooldownHelper;
 import com.xiaoyue.celestial_invoker.content.common.helper.DelayHelper;
 import com.xiaoyue.celestial_invoker.content.common.registrar.ArmorSetEntry;
 import com.xiaoyue.celestial_invoker.content.generic.item.api.IClickInteraction;
@@ -12,11 +13,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.LogicalSide;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -93,18 +94,14 @@ public class CIGeneralEventHandler {
 
     @SubscribeEvent
     public static void leftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
-        if (event.getSide().equals(LogicalSide.SERVER)) {
-            ClickEmptyPayload.acceptItem(event.getEntity(), event.getHand(), false);
-        } else {
+        if (event.getSide().isClient()) {
             PacketDistributor.sendToServer(new ClickEmptyPayload(false, event.getHand()));
         }
     }
 
     @SubscribeEvent
     public static void rightClickEmpty(PlayerInteractEvent.RightClickEmpty event) {
-        if (event.getSide().equals(LogicalSide.SERVER)) {
-            ClickEmptyPayload.acceptItem(event.getEntity(), event.getHand(), true);
-        } else {
+        if (event.getSide().isClient()) {
             PacketDistributor.sendToServer(new ClickEmptyPayload(true, event.getHand()));
         }
     }
@@ -128,5 +125,10 @@ public class CIGeneralEventHandler {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         DelayHelper.serverTick();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        CooldownHelper.clearAllCooldowns(event.getEntity());
     }
 }

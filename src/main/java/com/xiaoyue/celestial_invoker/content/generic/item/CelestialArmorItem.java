@@ -57,8 +57,8 @@ public class CelestialArmorItem extends ArmorItem {
                 types.forEach(type -> {
                     ItemEntry<? extends Item> entry = getArmorSet().getSet().get(type);
                     if (entry != null) {
-                        MutableComponent cmp = Component.literal("> ").append(entry.get().getDescription());
-                        cmp.withStyle(hasSetArmor(player, type) ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+                        MutableComponent cmp = Component.literal("> ").append(entry.get().getDescription())
+                                .withStyle(hasSetArmor(player, type) ? ChatFormatting.GREEN : ChatFormatting.GRAY);
                         list.add(cmp);
                     }
                 });
@@ -107,8 +107,8 @@ public class CelestialArmorItem extends ArmorItem {
         builder.add(Attributes.ARMOR, new AttributeModifier(id, defense, AttributeModifier.Operation.ADD_VALUE), slotGroup());
         builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, toughness, AttributeModifier.Operation.ADD_VALUE), slotGroup());
         if (knockbackResistance > 0.0F) {
-            builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, toughness, AttributeModifier.Operation.ADD_VALUE),
-                    EquipmentSlotGroup.MAINHAND);
+            builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, knockbackResistance, AttributeModifier.Operation.ADD_VALUE),
+                    slotGroup());
         }
         this.getAttributes(stack, builder);
         return builder.build();

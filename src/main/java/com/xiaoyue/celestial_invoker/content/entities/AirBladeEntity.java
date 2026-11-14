@@ -147,7 +147,7 @@ public class AirBladeEntity extends ThrowableProjectile implements IEntityWithCo
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Item", stack.save(registryAccess(), tag));
+        tag.put("Item", stack.save(registryAccess()));
         tag.putFloat("Damage", damage);
         tag.putFloat("ZRot", zRot);
     }

@@ -51,8 +51,9 @@ public final class ArmorMate {
     }
 
     public ArmorMate defense(int[] defense) {
-        for (ArmorItem.Type value : ArmorItem.Type.values()) {
-            this.defense.put(value, defense[value.getSlot().getIndex()]);
+        ArmorItem.Type[] types = ArmorItem.Type.values();
+        for (int i = 0; i < types.length; i++) {
+            this.defense.put(types[i], i < defense.length ? defense[i] : 0);
         }
         return this;
     }

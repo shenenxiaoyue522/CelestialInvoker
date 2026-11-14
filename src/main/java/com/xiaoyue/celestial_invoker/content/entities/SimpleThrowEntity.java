@@ -188,7 +188,7 @@ public abstract class SimpleThrowEntity extends AbstractArrow implements IEntity
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Item", weapon.save(registryAccess(), tag));
+        tag.put("Item", weapon.save(registryAccess()));
         tag.putBoolean("Foil", foil);
         tag.putInt("Loyalty", loyalty);
     }

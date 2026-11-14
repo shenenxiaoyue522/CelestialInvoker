@@ -55,12 +55,14 @@ public class AttributeAdder {
         return this;
     }
 
-    public void slot(EquipmentSlotGroup slot) {
+    public AttributeAdder slot(EquipmentSlotGroup slot) {
         this.slot = slot;
+        return this;
     }
 
-    public void slot(EquipmentSlot slot) {
+    public AttributeAdder slot(EquipmentSlot slot) {
         this.slot = EquipmentSlotGroup.bySlot(slot);
+        return this;
     }
 
     public AttributeModifier modifier() {
@@ -82,7 +84,7 @@ public class AttributeAdder {
         return this;
     }
 
-    public ItemAttributeModifiers.Builder BuilderItem() {
+    public ItemAttributeModifiers.Builder builderItem() {
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
         builder.add(attr, modifier(), slot);
         return builder;
