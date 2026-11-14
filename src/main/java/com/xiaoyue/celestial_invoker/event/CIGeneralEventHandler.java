@@ -1,6 +1,7 @@
 package com.xiaoyue.celestial_invoker.event;
 
 import com.xiaoyue.celestial_invoker.content.common.entry.ArmorSetEntry;
+import com.xiaoyue.celestial_invoker.content.common.helper.CooldownHelper;
 import com.xiaoyue.celestial_invoker.content.generic.item.api.IClickInteraction;
 import com.xiaoyue.celestial_invoker.content.generic.item.api.IEquipChanged;
 import com.xiaoyue.celestial_invoker.content.generic.item.api.ISetHandler;
@@ -13,6 +14,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -116,5 +118,10 @@ public class CIGeneralEventHandler {
         if (stack.getItem() instanceof IClickInteraction item) {
             item.onRightClickBlock(event.getEntity(), stack, event);
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        CooldownHelper.clearAllCooldowns(event.getEntity());
     }
 }

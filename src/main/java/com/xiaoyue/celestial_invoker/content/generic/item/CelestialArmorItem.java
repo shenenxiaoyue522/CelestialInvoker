@@ -63,8 +63,8 @@ public class CelestialArmorItem extends ArmorItem {
                 types.forEach(type -> {
                     ItemEntry<? extends Item> entry = getArmorSet().getSet().get(type);
                     if (entry != null) {
-                        MutableComponent cmp = Component.literal("> ").append(entry.get().getDescription());
-                        cmp.withStyle(hasSetArmor(player, type) ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+                        MutableComponent cmp = Component.literal("> ").append(entry.get().getDescription())
+                                .withStyle(hasSetArmor(player, type) ? ChatFormatting.GREEN : ChatFormatting.GRAY);
                         list.add(cmp);
                     }
                 });
@@ -108,12 +108,14 @@ public class CelestialArmorItem extends ArmorItem {
         Multimap<Attribute, AttributeModifier> modify = LinkedHashMultimap.create();
         if (slot.equals(this.type.getSlot())) {
             UUID uuid = ARMOR_MODIFIER_UUID_PER_TYPE.get(this.type);
-            float defense = this.getDefense() + this.getExtraDefense(stack).armor;
-            float toughness = this.getToughness() + this.getExtraDefense(stack).toughness;
+            DefenseData extra = this.getExtraDefense(stack);
+            float defense = this.getDefense() + extra.armor;
+            float toughness = this.getToughness() + extra.toughness;
+            float knockbackResistance = this.knockbackResistance + extra.knockbackResistance;
             AttributeAdder entry = AttributeAdder.builder().uuid(uuid);
             entry.attr(Attributes.ARMOR).name("Armor modifier").value(defense).toMap(modify)
                     .attr(Attributes.ARMOR_TOUGHNESS).name("Armor toughness").value(toughness).toMap(modify);
-            if (this.knockbackResistance > 0.0F) {
+            if (knockbackResistance > 0.0F) {
                 entry.attr(Attributes.KNOCKBACK_RESISTANCE).name("Armor knockback resistance").value(knockbackResistance).toMap(modify);
             }
             this.getAttributes(slot, stack, modify);

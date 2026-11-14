@@ -42,7 +42,7 @@ public class DoubleConfigEntry extends ConfigHolder<ForgeConfigSpec.DoubleValue>
     }
 
     public static DoubleConfigEntry defineInMaxRange(String name, double value, String... text) {
-        return define(name, value, Double.MIN_VALUE, Double.MAX_VALUE, text);
+        return define(name, value, -Double.MAX_VALUE, Double.MAX_VALUE, text);
     }
 
     public double get() {

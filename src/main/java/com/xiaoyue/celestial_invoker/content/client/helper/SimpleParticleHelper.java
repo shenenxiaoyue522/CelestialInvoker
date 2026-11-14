@@ -162,9 +162,6 @@ public class SimpleParticleHelper {
         for (int i = 0; i < count; i++) {
             Vec3 spawnPos = calculateSpawnPosition();
             Vec3 velocity = calculateVelocity(spawnPos);
-            for (Function<Vec3, Vec3> modifier : modifiers) {
-                velocity = modifier.apply(velocity);
-            }
             level.addParticle(particle, spawnPos.x, spawnPos.y, spawnPos.z, velocity.x, velocity.y, velocity.z);
         }
     }
@@ -203,7 +200,8 @@ public class SimpleParticleHelper {
         ParticleType<?> type = ForgeRegistries.PARTICLE_TYPES.getValue(particleId);
         if (type == null) return;
         ParticleOptions particle = (ParticleOptions) type;
-        for (int i = 0; i < positions.size(); i++) {
+        int size = Math.min(positions.size(), velocities.size());
+        for (int i = 0; i < size; i++) {
             Vec3 pos = positions.get(i);
             Vec3 vel = velocities.get(i);
             level.addParticle(particle, pos.x, pos.y, pos.z, vel.x, vel.y, vel.z);
@@ -231,23 +229,27 @@ public class SimpleParticleHelper {
     }
 
     private Vec3 calculateVelocity(Vec3 spawnPos) {
+        Vec3 result;
         if (useCustomVelocity) {
-            return customVelocity;
-        }
-        if (targetPosition != null) {
+            result = customVelocity;
+        } else if (targetPosition != null) {
             Vec3 toTarget = targetPosition.subtract(spawnPos);
             if (toTarget.lengthSqr() < 0.0001) {
                 return Vec3.ZERO;
             }
-            return toTarget.normalize().scale(speed);
+            result = toTarget.normalize().scale(speed);
+        } else {
+            Vec3 randomDir = new Vec3((random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2);
+            if (randomDir.lengthSqr() < 0.0001) {
+                randomDir = new Vec3(0, 1, 0);
+            }
+            result = randomDir.normalize().scale(speed);
+            if (gravity) {
+                result = result.add(0, -0.02, 0);
+            }
         }
-        Vec3 randomDir = new Vec3((random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2);
-        if (randomDir.lengthSqr() < 0.0001) {
-            randomDir = new Vec3(0, 1, 0);
-        }
-        Vec3 result = randomDir.normalize().scale(speed);
-        if (gravity) {
-            result = result.add(0, -0.02, 0);
+        for (Function<Vec3, Vec3> modifier : modifiers) {
+            result = modifier.apply(result);
         }
         return result;
     }

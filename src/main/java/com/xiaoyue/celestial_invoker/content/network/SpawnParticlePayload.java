@@ -40,6 +40,7 @@ public class SpawnParticlePayload {
             buf.writeDouble(pos.y);
             buf.writeDouble(pos.z);
         }
+        buf.writeVarInt(velocities.size());
         for (Vec3 vel : velocities) {
             buf.writeDouble(vel.x);
             buf.writeDouble(vel.y);
@@ -49,13 +50,14 @@ public class SpawnParticlePayload {
 
     public static SpawnParticlePayload decode(FriendlyByteBuf buf) {
         ResourceLocation id = buf.readResourceLocation();
-        int size = buf.readVarInt();
-        List<Vec3> positions = new ArrayList<>(size);
-        for (int i = 0; i < size; i++) {
+        int posSize = buf.readVarInt();
+        List<Vec3> positions = new ArrayList<>(posSize);
+        for (int i = 0; i < posSize; i++) {
             positions.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
         }
-        List<Vec3> velocities = new ArrayList<>(size);
-        for (int i = 0; i < size; i++) {
+        int velSize = buf.readVarInt();
+        List<Vec3> velocities = new ArrayList<>(velSize);
+        for (int i = 0; i < velSize; i++) {
             velocities.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
         }
         return new SpawnParticlePayload(id, positions, velocities);

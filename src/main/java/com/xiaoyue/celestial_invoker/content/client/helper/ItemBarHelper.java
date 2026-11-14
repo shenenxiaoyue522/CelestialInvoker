@@ -13,43 +13,28 @@ public class ItemBarHelper {
 
     public static void drawProgressBar(GuiGraphics guiGraphics, int x, int y, float progress, int barColor, int backgroundColor, BarDirection direction) {
         progress = Mth.clamp(progress, 0f, 1f);
-        int BAR_WIDTH;
-        int BAR_HEIGHT;
+        int barWidth = direction == BarDirection.LEFT_TO_RIGHT ? 13 : 1;
+        int barHeight = direction == BarDirection.LEFT_TO_RIGHT ? 1 : 13;
+        guiGraphics.fill(x, y, x + barWidth, y + barHeight, backgroundColor);
         if (direction == BarDirection.LEFT_TO_RIGHT) {
-            BAR_WIDTH = 13;
-            BAR_HEIGHT = 1;
-        } else {
-            BAR_WIDTH = 1;
-            BAR_HEIGHT = 13;
-        }
-        int progressWidth;
-        int progressHeight;
-        if (direction == BarDirection.LEFT_TO_RIGHT) {
-            progressWidth = (int) (BAR_WIDTH * progress);
-            drawBarSegment(guiGraphics, x, y, progressWidth, BAR_HEIGHT, barColor, backgroundColor);
+            int progressWidth = (int) (barWidth * progress);
+            drawBarSegment(guiGraphics, x, y, progressWidth, barHeight, barColor);
         } else if (direction == BarDirection.BOTTOM_TO_TOP) {
-            progressHeight = (int) (BAR_HEIGHT * progress);
-            int startY = y + BAR_HEIGHT - progressHeight;
-            drawBarSegment(guiGraphics, x, startY, BAR_WIDTH, progressHeight, barColor, backgroundColor);
+            int progressHeight = (int) (barHeight * progress);
+            int startY = y + barHeight - progressHeight;
+            drawBarSegment(guiGraphics, x, startY, barWidth, progressHeight, barColor);
         }
     }
 
-    private static void drawBarSegment(GuiGraphics guiGraphics, int x, int y, int width, int height, int color, int backgroundColor) {
+    private static void drawBarSegment(GuiGraphics guiGraphics, int x, int y, int width, int height, int color) {
         if (width <= 0 || height <= 0) return;
-        float a = (float)(color >> 24 & 255) / 255.0F;
-        float r = (float)(color >> 16 & 255) / 255.0F;
-        float g = (float)(color >> 8 & 255) / 255.0F;
-        float b = (float)(color & 255) / 255.0F;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(r, g, b, a);
         PoseStack pose = guiGraphics.pose();
         pose.pushPose();
         pose.translate(0, 0, 200);
-        guiGraphics.fill(x, y, x + width, y + height, backgroundColor);
         guiGraphics.fill(x, y, x + width, y + height, color);
         pose.popPose();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
     }
 
