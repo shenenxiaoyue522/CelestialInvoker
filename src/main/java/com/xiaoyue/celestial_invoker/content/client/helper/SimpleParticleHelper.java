@@ -3,12 +3,12 @@ package com.xiaoyue.celestial_invoker.content.client.helper;
 import com.xiaoyue.celestial_invoker.content.network.SpawnParticlePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
@@ -168,7 +168,7 @@ public class SimpleParticleHelper {
 
     private void spawnServer(ServerLevel serverLevel) {
         boolean shouldBatch = useBatchMode || ((targetPosition != null || useCustomVelocity) && count > 8);
-        if (shouldBatch) {
+        if (shouldBatch && particle instanceof SimpleParticleType) {
             List<Vec3> positions = new ArrayList<>();
             List<Vec3> velocities = new ArrayList<>();
             int actualCount = Math.min(count, 256);
@@ -194,17 +194,21 @@ public class SimpleParticleHelper {
     }
 
     public static void spawn(ResourceLocation particleId, List<Vec3> positions, List<Vec3> velocities) {
-        Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
-        ParticleType<?> type = ForgeRegistries.PARTICLE_TYPES.getValue(particleId);
-        if (type == null) return;
-        ParticleOptions particle = (ParticleOptions) type;
+        if (!FMLEnvironment.dist.isClient()) return;
+        Level level = Client.level();
+        if (level == null || !(ForgeRegistries.PARTICLE_TYPES.getValue(particleId) instanceof SimpleParticleType particle)) return;
         int size = Math.min(positions.size(), velocities.size());
         for (int i = 0; i < size; i++) {
             Vec3 pos = positions.get(i);
             Vec3 vel = velocities.get(i);
             level.addParticle(particle, pos.x, pos.y, pos.z, vel.x, vel.y, vel.z);
+        }
+    }
+
+    // 避免独立服务端校验外部类时加载 ClientLevel。
+    private static class Client {
+        private static Level level() {
+            return Minecraft.getInstance().level;
         }
     }
 

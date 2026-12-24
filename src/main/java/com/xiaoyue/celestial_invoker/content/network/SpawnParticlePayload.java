@@ -55,7 +55,8 @@ public class SpawnParticlePayload {
         for (int i = 0; i < posSize; i++) {
             positions.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
         }
-        int velSize = buf.readVarInt();
+        // 20f11cf2 的速度列表与坐标共用长度。
+        int velSize = buf.readableBytes() == posSize * 3 * Double.BYTES ? posSize : buf.readVarInt();
         List<Vec3> velocities = new ArrayList<>(velSize);
         for (int i = 0; i < velSize; i++) {
             velocities.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
@@ -64,7 +65,9 @@ public class SpawnParticlePayload {
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> SimpleParticleHelper.spawn(particleId, positions, velocities));
+        if (ctx.get().getDirection().getReceptionSide().isClient()) {
+            ctx.get().enqueueWork(() -> SimpleParticleHelper.spawn(particleId, positions, velocities));
+        }
         ctx.get().setPacketHandled(true);
     }
 
