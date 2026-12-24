@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +49,8 @@ public record SpawnParticlePayload(ParticleType<?> particle, List<Vec3> position
         for (int i = 0; i < posSize; i++) {
             positions.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
         }
-        int velSize = buf.readVarInt();
+        // 20f11cf2 的速度列表与坐标共用长度。
+        int velSize = buf.readableBytes() == posSize * 3 * Double.BYTES ? posSize : buf.readVarInt();
         List<Vec3> velocities = new ArrayList<>(velSize);
         for (int i = 0; i < velSize; i++) {
             velocities.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
@@ -57,6 +59,8 @@ public record SpawnParticlePayload(ParticleType<?> particle, List<Vec3> position
     }
 
     public static void handlePacket(SpawnParticlePayload packet, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> SimpleParticleHelper.spawn(packet));
+        if (ctx.flow().equals(PacketFlow.CLIENTBOUND)) {
+            ctx.enqueueWork(() -> SimpleParticleHelper.spawn(packet));
+        }
     }
 }

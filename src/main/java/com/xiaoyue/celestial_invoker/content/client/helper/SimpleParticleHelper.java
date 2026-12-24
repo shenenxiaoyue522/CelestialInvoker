@@ -7,6 +7,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -166,7 +167,7 @@ public class SimpleParticleHelper {
 
     private void spawnServer(ServerLevel serverLevel) {
         boolean shouldBatch = useBatchMode || ((targetPosition != null || useCustomVelocity) && count > 8);
-        if (shouldBatch) {
+        if (shouldBatch && particle instanceof SimpleParticleType) {
             List<Vec3> positions = new ArrayList<>();
             List<Vec3> velocities = new ArrayList<>();
             int actualCount = Math.min(count, 256);
@@ -192,15 +193,21 @@ public class SimpleParticleHelper {
     }
 
     public static void spawn(SpawnParticlePayload packet) {
-        Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
-        ParticleOptions particle = (ParticleOptions) packet.particle();
+        if (!FMLEnvironment.dist.isClient()) return;
+        Level level = Client.level();
+        if (level == null || !(packet.particle() instanceof SimpleParticleType particle)) return;
         int size = Math.min(packet.positions().size(), packet.velocities().size());
         for (int i = 0; i < size; i++) {
             Vec3 pos = packet.positions().get(i);
             Vec3 vel = packet.velocities().get(i);
             level.addParticle(particle, pos.x, pos.y, pos.z, vel.x, vel.y, vel.z);
+        }
+    }
+
+    // 避免独立服务端校验外部类时加载 ClientLevel。
+    private static class Client {
+        private static Level level() {
+            return Minecraft.getInstance().level;
         }
     }
 
