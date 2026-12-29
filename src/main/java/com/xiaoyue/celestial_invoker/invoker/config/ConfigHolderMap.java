@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -72,15 +73,17 @@ public class ConfigHolderMap {
     }
 
     public void applyConfig(ModConfig.Type type, ModConfigSpec.Builder builder, String title) {
-        this.getMap(type).forEach((key, map) -> {
-            if (key != null && !key.isEmpty()) {
-                builder.push(key);
-            }
-            map.forEach((id, config) -> config.apply(builder, this, title));
-            if (key != null && !key.isEmpty()) {
-                builder.pop();
-            }
-        });
+        this.applyConfig(type, builder, title, this.getMap(type).keySet());
+    }
+
+    public void applyConfig(ModConfig.Type type, ModConfigSpec.Builder builder, String title, Iterable<String> categories) {
+        var map = this.getMap(type);
+        for (String category : categories) {
+            List<String> path = category.isEmpty() ? List.of() : List.of(category.split("\\."));
+            if (!path.isEmpty()) builder.push(path);
+            for (var config : map.get(category).values()) config.apply(builder, this, title);
+            if (!path.isEmpty()) builder.pop(path.size());
+        }
     }
 
     public Map<String, Map<String, ConfigHolder<?>>> getMap(@Nullable ModConfig.Type type) {
